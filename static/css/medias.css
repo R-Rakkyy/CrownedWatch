@@ -129,3 +129,23 @@ summary::-webkit-details-marker {
 .danger {
     color: #e08a7a;
 }
+
+#info {
+    width: min(40rem, 92vw);
+}
+
+#infobody {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: .25rem 1rem;
+    margin: 0;
+}
+
+#infobody dt {
+    opacity: .6;
+}
+
+#infobody dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}

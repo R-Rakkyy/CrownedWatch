@@ -40,6 +40,7 @@ function menuItems(node) {
         add("rename", "rename")
         add("move", "move")
     }
+    if (!node.is_folder) add("info", "infos")
     if (isFile(node) && node.status === "failed") add("retry", "retry")
     if (isFile(node) && node.status === "ready" && node.ext) add("reencode", "re-encode")
     if (isFile(node) && node.status !== "processing" && node.ext) {

@@ -2,6 +2,7 @@ import { on } from "../lib/dom.js"
 import { alertError, api, json } from "../lib/api.js"
 import { download } from "./download.js"
 import { load } from "./list.js"
+import { openInfo } from "./info.js"
 import { openMove } from "./move.js"
 
 const nodeUrl = id => `/api/nodes/${id}`
@@ -28,6 +29,7 @@ const ACTIONS = {
 
 async function run(action, data) {
     if (action === "dl") return download(data.id, data.file)
+    if (action === "info") return openInfo(data.id)
     if (action === "move") return openMove(data.id, data.name)
     if (CONFIRMATIONS[action] && !confirm(CONFIRMATIONS[action])) return
 

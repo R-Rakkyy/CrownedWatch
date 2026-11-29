@@ -46,6 +46,16 @@ async def process(src: Path, out: Path, progress=None) -> dict:
     meta = {
         "duration": duration(info),
         "video_copied": is_browser_safe(video),
+        "low": low,
+        "source": {
+            "size": src.stat().st_size,
+            "container": info["format"]["format_name"],
+            "bitrate": info["format"].get("bit_rate"),
+            "codec": video["codec_name"],
+            "width": video.get("width"),
+            "height": video.get("height"),
+            "fps": video.get("avg_frame_rate"),
+        },
         "chapters": chapters(info),
         "audio": audio_tracks,
         "subtitles": subtitles,
