@@ -38,6 +38,9 @@ export function diskPanel(status) {
     return panel("Disk", bar(disk.used, disk.total, text) + kv("Medias on disk", size(disk.media)))
 }
 
+export const biggestPanel = status => panel("Biggest medias",
+    status.biggest.map(media => kv(esc(media.name), size(media.bytes))).join("") || "<small>Nothing on disk.</small>")
+
 export function serverPanel(status) {
     const { host, app } = status
 

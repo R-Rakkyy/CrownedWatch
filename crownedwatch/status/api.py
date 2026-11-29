@@ -11,7 +11,7 @@ from ..db import opened
 from ..library.jobs import active
 from ..party.state import party
 from . import library_stats, proc
-from .media_size import media_bytes
+from .media_size import media_bytes, sizes
 
 router = APIRouter(prefix="/api")
 
@@ -66,6 +66,7 @@ def status(_=Depends(admin)):
         counts = library_stats.counts(db)
         failed = library_stats.failed(db)
         playing = library_stats.name_of(db, party.media_id)
+        biggest = library_stats.biggest(db, sizes())
 
     now = time.time()
 
@@ -79,4 +80,5 @@ def status(_=Depends(admin)):
         "counts": counts,
         "users": len(users.listing()),
         "failed": failed,
+        "biggest": biggest,
     }

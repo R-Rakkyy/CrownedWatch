@@ -5,7 +5,7 @@ from ..config import MEDIA
 
 REFRESH = 60  # seconds
 
-_cache = {"at": 0.0, "bytes": 0}
+_cache = {"at": 0.0, "sizes": {}}
 
 
 def walk(root) -> int:
@@ -21,8 +21,13 @@ def walk(root) -> int:
     return total
 
 
-def media_bytes() -> int:
+def sizes() -> dict[int, int]:
     if time.time() - _cache["at"] > REFRESH: # since it's expensive, do it once in a while
-        _cache.update(at=time.time(), bytes=walk(MEDIA))
+        folders = [entry for entry in os.scandir(MEDIA) if entry.is_dir() and entry.name.isdigit()] if MEDIA.is_dir() else []
+        _cache.update(at=time.time(), sizes={int(entry.name): walk(entry.path) for entry in folders})
 
-    return _cache["bytes"]
+    return _cache["sizes"]
+
+
+def media_bytes() -> int:
+    return sum(sizes().values())

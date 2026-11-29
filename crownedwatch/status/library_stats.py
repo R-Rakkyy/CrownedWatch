@@ -20,6 +20,16 @@ def failed(db) -> list[dict]:
     return [dict(failed_row) for failed_row in rows]
 
 
+def biggest(db, sizes: dict[int, int], count: int = 10) -> list[dict]:
+    top = sorted(sizes.items(), key=lambda item: item[1], reverse=True)[:count]
+    names = {
+        row["id"]: row["name"]
+        for row in db.execute(f"SELECT id, name FROM node WHERE id IN ({','.join('?' * len(top))})", [id for id, _ in top])
+    }
+
+    return [{"id": id, "name": names.get(id, f"#{id} (no media)"), "bytes": size} for id, size in top]
+
+
 def name_of(db, node_id) -> str | None:
     node_row = db.execute("SELECT name FROM node WHERE id=?", (node_id,)).fetchone()
 
