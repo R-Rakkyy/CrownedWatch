@@ -30,10 +30,13 @@ case "$1" in
     prune)
         docker compose exec app python -m crownedwatch.library.prune ;;
 
+    thumbs) # ./cw thumbs: make the seek bar previews of Medias that have none (slow, one pass)
+        docker compose exec app python -m crownedwatch.library.thumbs ;;
+
     reset) # ./cw reset
         printf 'Delete ALL data (users, library, videos)? type yes: '; read a
         [ "$a" = yes ] && docker compose down && rm -rf data && echo "empty" ;;
     
     *)
-        echo "usage: ./cw setup [domain] | up | down | update | logs | user NAME admin|guest | backup | prune | reset" ;;
+        echo "usage: ./cw setup [domain] | up | down | update | logs | user NAME admin|guest | backup | prune | thumbs | reset" ;;
 esac

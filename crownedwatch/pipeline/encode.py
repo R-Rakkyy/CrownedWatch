@@ -6,6 +6,7 @@ from .command import build, is_browser_safe, wants_low
 from .probe import chapters, duration, main_video, of_type, probe
 from .run import run
 from .subtitles import styled, text_tracks
+from .thumbnails import thumbnails
 from .verify import problems
 
 
@@ -66,5 +67,8 @@ async def process(src: Path, out: Path, progress=None) -> dict:
 
     if found := problems(out, meta["duration"]):
         raise RuntimeError("incomplete output: " + "; ".join(found[:5]))
+
+    meta["thumbs"] = await thumbnails(out, meta["duration"])
+    (out/"meta.json").write_text(json.dumps(meta, indent=2))
 
     return meta

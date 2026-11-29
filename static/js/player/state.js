@@ -16,6 +16,7 @@ export const state = {
     loaded: false,
     duration: 0,
     chapters: [],
+    thumbs: null,       // preview sheets of the seek bar
     hls: null,
 
     // its tracks

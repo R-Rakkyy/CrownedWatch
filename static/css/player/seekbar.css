@@ -63,6 +63,10 @@
 
 #tip {
     position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .2rem;
     bottom: 1.6rem;
     transform: translateX(-50%);
     background: #000;
@@ -70,4 +74,8 @@
     font-size: .75rem;
     white-space: nowrap;
     pointer-events: none;
+}
+
+#tipimg {
+    background-repeat: no-repeat;
 }

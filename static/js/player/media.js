@@ -22,6 +22,7 @@ function reset(id) {
     state.holding = false
     state.offset = 0
     state.duration = 0
+    state.thumbs = null
 
     forgetShownChapter()
     stopStream()
@@ -52,6 +53,7 @@ function showMedia(node) {
     state.audioTracks = audio
     state.subTracks = subtitles
     state.chapters = node.meta.chapters ?? []
+    state.thumbs = node.meta.thumbs ?? null
     ass.fonts = node.meta.fonts ?? []
 
     fillAudioList(audio, audioIndex)
