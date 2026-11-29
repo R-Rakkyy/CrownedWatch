@@ -55,6 +55,7 @@ async def _encode(db, node_id: int):
     db.execute(
         "UPDATE node SET status='ready', error=NULL, meta=? WHERE id=?", (json.dumps(meta), node_id)
     )
+    db.commit()
     drop_source(db, node_id)
 
 

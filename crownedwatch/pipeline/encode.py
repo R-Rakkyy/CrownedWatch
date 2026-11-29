@@ -6,6 +6,7 @@ from .command import build, is_browser_safe, wants_low
 from .probe import chapters, duration, main_video, of_type, probe
 from .run import run
 from .subtitles import styled, text_tracks
+from .verify import problems
 
 
 def _progress_reader(total: float, progress):
@@ -35,7 +36,8 @@ async def process(src: Path, out: Path, progress=None) -> dict:
     if not video:
         raise ValueError("no video stream")
 
-    cmd, audio_tracks = build(src, out, video, of_type(streams, "audio"), wants_low(info))
+    low = wants_low(info)
+    cmd, audio_tracks = build(src, out, video, of_type(streams, "audio"), low)
 
     await run(*cmd, on_line=_progress_reader(duration(info), progress)) # _progress_reader is called while ffmpeg is running
 
@@ -51,5 +53,8 @@ async def process(src: Path, out: Path, progress=None) -> dict:
         "fonts": await styled(src, out, streams, subtitles),
     }
     (out/"meta.json").write_text(json.dumps(meta, indent=2))
+
+    if found := problems(out, meta["duration"]):
+        raise RuntimeError("incomplete output: " + "; ".join(found[:5]))
 
     return meta
