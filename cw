@@ -27,10 +27,13 @@ case "$1" in
     backup) # ./cw backup
         tar czf "crownedwatch-$(date +%F).tar.gz" data --exclude=data/media && echo "saved without videos (data/media is the videos)" ;;
     
+    prune)
+        docker compose exec app python -m crownedwatch.library.prune ;;
+
     reset) # ./cw reset
         printf 'Delete ALL data (users, library, videos)? type yes: '; read a
         [ "$a" = yes ] && docker compose down && rm -rf data && echo "empty" ;;
     
     *)
-        echo "usage: ./cw setup [domain] | up | down | update | logs | user NAME admin|guest | backup | reset" ;;
+        echo "usage: ./cw setup [domain] | up | down | update | logs | user NAME admin|guest | backup | prune | reset" ;;
 esac

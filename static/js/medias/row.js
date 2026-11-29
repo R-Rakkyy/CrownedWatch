@@ -41,8 +41,8 @@ function menuItems(node) {
         add("move", "move")
     }
     if (isFile(node) && node.status === "failed") add("retry", "retry")
-    if (isFile(node) && node.status === "ready") add("reencode", "re-encode")
-    if (isFile(node) && node.status !== "processing") {
+    if (isFile(node) && node.status === "ready" && node.ext) add("reencode", "re-encode")
+    if (isFile(node) && node.status !== "processing" && node.ext) {
         add("dl", "download", `data-file="${esc(node.name + node.ext)}"`)
     }
     if (!node.archived) add("archive", "archive")

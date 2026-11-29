@@ -32,6 +32,13 @@ def fail_interrupted():
         db.commit()
 
 
+def drop_source(db, node_id: int):
+    for source in (MEDIA/str(node_id)).glob("source.*"):
+        source.unlink(missing_ok=True)
+
+    db.execute("UPDATE node SET file_path=NULL WHERE id=?", (node_id,))
+
+
 async def _encode(db, node_id: int):
     node_row = db.execute(
         "SELECT name, file_path FROM node WHERE id=?", (node_id,)
@@ -48,6 +55,7 @@ async def _encode(db, node_id: int):
     db.execute(
         "UPDATE node SET status='ready', error=NULL, meta=? WHERE id=?", (json.dumps(meta), node_id)
     )
+    drop_source(db, node_id)
 
 
 async def process(node_id: int):
