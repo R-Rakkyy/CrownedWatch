@@ -14,6 +14,10 @@ class Party:
         # open player pages; other clients only follow the state
         self.players: set[WebSocket] = set()
 
+        # every client -> {name, admin, info}.
+        # info is what its player reports
+        self.viewers: dict[WebSocket, dict] = {}
+
         # players whose picture is stalled -> user name (for display purposes)
         self.waiting: dict[WebSocket, str] = {}
         self.held = False
@@ -23,13 +27,29 @@ class Party:
 
         return self.position + (elapsed if self.playing else 0)
 
-    def state(self) -> dict:
+    def state(self, admin: bool) -> dict:
+        watching = [(websocket, who) for websocket, who in self.viewers.items() if websocket in self.players]
+
         return {
             "media_id": self.media_id,
             "position": self.now(),
             "playing": self.playing,
-            "waiting": sorted(self.waiting.values()),
+            "viewers": [
+                {"name": who["name"], "stalled": websocket in self.waiting, **(who["info"] if admin else {})}
+                for websocket, who in watching
+            ],
         }
+
+    def describe(self, websocket: WebSocket, info: dict):
+        who = self.viewers.get(websocket)
+
+        if who:
+            who["info"] = {
+                "audio": str(info["audio"])[:60],
+                "sub": str(info["sub"])[:60],
+                "quality": str(info["quality"])[:30],
+                "volume": min(max(int(info["volume"]), 0), 100),
+            }
 
     def apply(self, message: dict):
         position = self.now()
@@ -86,26 +106,36 @@ class Party:
             self.playing = True
             self.held = False
 
-    async def broadcast(self):
-        data = self.state()
+    async def broadcast(self, admins_only: bool = False):
+        states = {admin: self.state(admin) for admin in (False, True)}
 
         for websocket in list(self.clients):
+            admin = self.viewers[websocket]["admin"]
+
+            if admins_only and not admin:
+                continue
+
             try:
-                await websocket.send_json(data)
+                await websocket.send_json(states[admin])
             except Exception:
                 self._drop(websocket)
 
     def _drop(self, websocket: WebSocket):
         self.clients.discard(websocket)
         self.players.discard(websocket)
+        self.viewers.pop(websocket, None)
 
-    async def join(self, websocket: WebSocket, player: bool):
+    async def join(self, websocket: WebSocket, player: bool, user: dict):
         self.clients.add(websocket)
+        self.viewers[websocket] = {"name": user["name"], "admin": user["role"] == "admin", "info": {}}
 
         if player:
             self.players.add(websocket)
 
-        await websocket.send_json(self.state())
+        if player:
+            await self.broadcast() # the others see a new viewer
+        else:
+            await websocket.send_json(self.state(self.viewers[websocket]["admin"]))
 
     async def leave(self, websocket: WebSocket):
         was_player = websocket in self.players

@@ -1,0 +1,39 @@
+#viewers {
+    flex: 0 0 14rem;
+    min-width: 0;
+}
+
+#viewers h2 {
+    margin: 0 0 .25rem;
+    font-size: .9rem;
+    font-weight: normal;
+    color: var(--mute);
+}
+
+.viewer {
+    display: flex;
+    flex-direction: column;
+    padding: .5rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.viewer small {
+    opacity: .7;
+}
+
+@media (max-width: 800px) {
+    #stage {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0;
+    }
+
+    #pl {
+        flex: none;
+    }
+
+    #viewers {
+        flex: none;
+        padding: 0 1rem;
+    }
+}

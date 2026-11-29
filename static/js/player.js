@@ -21,6 +21,7 @@ import "./player/episodes.js"
 import "./player/progress.js"
 import "./player/party/buffering.js"
 import "./player/party/local-events.js"
+import "./player/party/viewer.js"
 
 import { followParty } from "./player/party/follow.js"
 followParty()

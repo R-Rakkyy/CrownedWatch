@@ -15,11 +15,20 @@
     white-space: nowrap;
 }
 
+#stage {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1rem;
+    margin: .5rem auto 0;
+    padding: 0 1rem;
+}
+
 #pl {
     position: relative;
-    width: min(100%, calc((100vh - 4.5rem) * 16 / 9));
+    flex: 0 1 calc((100vh - 4.5rem) * 16 / 9);
+    min-width: 0;
     aspect-ratio: 16 / 9;
-    margin: .5rem auto 0;
     background: #000;
     color: var(--fg);
     container-type: size;

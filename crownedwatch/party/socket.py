@@ -26,6 +26,11 @@ async def handle(websocket: WebSocket, message: dict):
     if kind in ("wait", "ready"): # ask to wait or ready
         party.stall(websocket, websocket.session["user"]["name"], kind == "wait")
 
+    elif kind == "viewer": # what this player plays
+        party.describe(websocket, message)
+        await party.broadcast(admins_only=True)
+        return
+
     elif kind == "load" and not is_ready(int(message["media_id"])):
         return  # unknown, archived or still processing: nothing to play
 
@@ -49,7 +54,7 @@ async def party_socket(websocket: WebSocket):
         return
 
     await websocket.accept()
-    await party.join(websocket, websocket.query_params.get("player") == "1")
+    await party.join(websocket, websocket.query_params.get("player") == "1", current(websocket.session))
 
     try:
         while True:

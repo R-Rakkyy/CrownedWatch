@@ -5,6 +5,7 @@ import { paintWait } from "./buffering.js"
 import { playMedia } from "./load.js"
 import { connect } from "./socket.js"
 import { sync } from "./sync.js"
+import { paintViewers } from "./viewers.js"
 
 function requestWantedMedia(party) {
     const id = state.wanted
@@ -23,6 +24,7 @@ function onPartyState(party) {
     state.party = party
     state.partyAt = Date.now()
     paintWait()
+    paintViewers()
 
     if (Math.abs(party.position - video.currentTime) < 2) state.seekGuard = 0
 

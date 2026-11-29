@@ -11,6 +11,8 @@ const CHECK_MS = 500
 
 me.then(user => { state.userName = user.name })
 
+const stalledNames = () => (state.party?.viewers ?? []).filter(viewer => viewer.stalled).map(viewer => viewer.name)
+
 // Seconds of picture after the playhead.
 function ahead() {
     const end = bufferedEnd(2)
@@ -18,7 +20,7 @@ function ahead() {
 }
 
 function waitText() {
-    const others = (state.party?.waiting ?? []).filter(name => name !== state.userName)
+    const others = stalledNames().filter(name => name !== state.userName)
     if (others.length) return `Waiting for ${others.join(", ")}…`
 
     const stalled = state.holding || (!video.paused && video.readyState < 3)
@@ -49,7 +51,7 @@ setInterval(() => {
     if (state.holding && hasEnoughAhead()) {
         state.holding = false
         send({ type: "ready" })
-    } else if (!state.holding && state.party?.waiting?.includes(state.userName)) {
+    } else if (!state.holding && stalledNames().includes(state.userName)) {
         send({ type: "ready" }) // best effort
     }
     paintWait()

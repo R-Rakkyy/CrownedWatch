@@ -9,6 +9,7 @@ export function connect(onState) {
     const scheme = location.protocol === "https:" ? "wss" : "ws"
     socket = new WebSocket(`${scheme}://${location.host}/ws/party?player=1`)
 
+    socket.onopen = () => { state.viewerSent = "" }
     socket.onmessage = event => onState(JSON.parse(event.data))
     socket.onclose = () => {
         state.holding = false

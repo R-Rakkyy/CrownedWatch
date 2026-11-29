@@ -11,12 +11,14 @@
 <link rel="stylesheet" href="/static/css/player/seekbar.css">
 <link rel="stylesheet" href="/static/css/player/messages.css">
 <link rel="stylesheet" href="/static/css/player/panel.css">
+<link rel="stylesheet" href="/static/css/player/viewers.css">
 
 <header></header>
 
 <p id="loading" role="status">Loading…</p>
 <p id="idle" hidden>Nothing playing. Pick something in Medias.</p>
 
+<div id="stage">
 <div id="pl" hidden role="region" aria-label="Video player">
     <video id="video" playsinline></video>
     <div id="subs" aria-hidden="true"></div>
@@ -188,6 +190,12 @@
             </section>
         </div>
     </div>
+</div>
+
+<aside id="viewers" aria-label="Who is watching">
+    <h2>Watching</h2>
+    <div id="viewer-list"></div>
+</aside>
 </div>
 
 <div id="live" class="sr" role="status" aria-live="polite"></div>

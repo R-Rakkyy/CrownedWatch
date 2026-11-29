@@ -9,6 +9,7 @@ export const state = {
     wanted: +new URLSearchParams(location.search).get("id") || null, // from the Medias link
     holding: false,     // our buffer ran dry, the party waits for us
     userName: "",
+    viewerSent: "",     // what the server last heard about our player
 
     // the Media being played
     id: null,
