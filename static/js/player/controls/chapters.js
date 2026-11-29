@@ -5,9 +5,17 @@ import { state } from "../state.js"
 import { goto } from "./transport.js"
 
 const RESTART_AFTER = 3 // seconds into a chapter after which "previous" restarts it
+const INTRO = /^(intro|opening|op)\b/i // chapter titles that are an intro
 let shown = -2 // -2 = no chapter shown yet, -1 = no chapter at this time
 
 export const chapterIndex = time => state.chapters.findLastIndex(c => c.start <= time + .5)
+
+const isIntro = index => INTRO.test(state.chapters[index]?.title ?? "") && index + 1 < state.chapters.length
+$("#skip").onclick = () => {
+    const next = state.chapters[chapterIndex(video.currentTime) + 1]
+
+    if (next) goto(next.start)
+}
 
 export const forgetShownChapter = () => { shown = -2 }
 
@@ -24,6 +32,7 @@ export function paintChapter(time) { // next to time
 
     shown = index
     $("#chapnow").textContent = state.chapters[index]?.title ?? ""
+    $("#skip").hidden = !isIntro(index)
     markCurrent(index)
 }
 

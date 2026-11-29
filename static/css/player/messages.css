@@ -8,6 +8,18 @@
     text-shadow: 0 0 4px #000, 0 0 8px #000;
 }
 
+#pl #skip {
+    position: absolute;
+    right: 1rem;
+    bottom: 5rem;
+    width: auto;
+    height: auto;
+    padding: .5rem 1rem;
+    background: #000c;
+    border: 1px solid var(--fg);
+    z-index: 3;
+}
+
 #pl #join {
     position: absolute;
     top: 50%;
