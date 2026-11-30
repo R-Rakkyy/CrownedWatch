@@ -8,5 +8,6 @@ const row = viewer =>
     `<div class="viewer"><b>${esc(viewer.name)}</b>${viewer.stalled ? " (waiting)" : ""}${details(viewer)}</div>`
 
 export function paintViewers() {
+    $("#viewers").hidden = !state.party?.media_id
     $("#viewer-list").innerHTML = (state.party?.viewers ?? []).map(row).join("") || "<small>Nobody.</small>"
 }
