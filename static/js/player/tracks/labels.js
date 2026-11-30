@@ -12,7 +12,19 @@ export function preferred(tracks) {
     return ranked[0]?.[1] ?? -1
 }
 
-const remembered = (key, tracks) => tracks.findIndex(track => track.lang === stored(key))
+// A track is remembered by language and title
+function remembered(key, tracks) {
+    const raw = stored(key)
+    if (!raw) return -1
+
+    let wanted
+    try { wanted = JSON.parse(raw) } catch { wanted = { lang: raw } }
+    const exact = tracks.findIndex(track => track.lang === wanted.lang && track.title === wanted.title)
+
+    return exact >= 0 ? exact : tracks.findIndex(track => track.lang === wanted.lang)
+}
+
+const remember = track => JSON.stringify({ lang: track.lang, title: track.title })
 
 export function initialAudio(audio) {
     const index = remembered("audio", audio)
@@ -28,5 +40,5 @@ export function initialSub(subtitles, audioTrack) {
     return audioTrack?.lang.startsWith("fr") ? -1 : preferred(subtitles)
 }
 
-export const rememberAudio = track => store("audio", track.lang)
-export const rememberSub = track => store("sub", track ? track.lang : "off")
+export const rememberAudio = track => store("audio", remember(track))
+export const rememberSub = track => store("sub", track ? remember(track) : "off")
