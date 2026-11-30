@@ -28,16 +28,20 @@ class Party:
         return self.position + (elapsed if self.playing else 0)
 
     def state(self, admin: bool) -> dict:
-        watching = [(websocket, who) for websocket, who in self.viewers.items() if websocket in self.players]
+        viewers = {}
+
+        for websocket, who in self.viewers.items():
+            if websocket not in self.players:
+                continue
+
+            stalled = websocket in self.waiting or viewers.get(who["name"], {}).get("stalled", False)
+            viewers[who["name"]] = {"name": who["name"], "stalled": stalled, **(who["info"] if admin else {})}
 
         return {
             "media_id": self.media_id,
             "position": self.now(),
             "playing": self.playing,
-            "viewers": [
-                {"name": who["name"], "stalled": websocket in self.waiting, **(who["info"] if admin else {})}
-                for websocket, who in watching
-            ],
+            "viewers": list(viewers.values()),
         }
 
     def describe(self, websocket: WebSocket, info: dict):

@@ -54,10 +54,13 @@ async def party_socket(websocket: WebSocket):
         return
 
     await websocket.accept()
-    await party.join(websocket, websocket.query_params.get("player") == "1", current(websocket.session))
 
     try:
+        await party.join(websocket, websocket.query_params.get("player") == "1", current(websocket.session))
+
         while True:
             await receive(websocket)
     except WebSocketDisconnect:
+        pass
+    finally:
         await party.leave(websocket)
